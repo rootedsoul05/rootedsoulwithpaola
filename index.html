@@ -655,7 +655,22 @@ const cf = document.getElementById("catalogFrame");
 function ajustarAltura() {
   try { cf.style.height = cf.contentDocument.documentElement.scrollHeight + "px"; } catch (e) {}
 }
-cf.addEventListener("load", ajustarAltura);
+function enlazarCatalogo() {
+  /* Los enlaces del catálogo (Facial, Capilar, Corporal, Bucal) llevan la página a esa sección */
+  let d;
+  try { d = cf.contentDocument; } catch (e) { return; }
+  if (!d) return;
+  d.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener("click", (e) => {
+      const target = d.getElementById(a.getAttribute("href").slice(1));
+      if (!target) return;
+      e.preventDefault();
+      const y = cf.getBoundingClientRect().top + window.scrollY + target.getBoundingClientRect().top - 120;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    });
+  });
+}
+cf.addEventListener("load", () => { ajustarAltura(); enlazarCatalogo(); });
 window.addEventListener("resize", ajustarAltura);
 
 /* Menú de tres líneas */
